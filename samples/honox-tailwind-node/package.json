@@ -1,0 +1,35 @@
+{
+  "name": "honox-tailwind-node",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --host",
+    "build": "vp build --mode client && vp build",
+    "start": "node dist/index.js",
+    "check": "vp check --fix",
+    "takibi": "hono-takibi",
+    "docker:build": "docker build -f Dockerfile --build-arg GIT_REVISION=$(git rev-parse HEAD) --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) -t honox-tailwind-node:latest ../..",
+    "docker:start": "docker run --rm --name honox-tailwind-node --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 256 -p 127.0.0.1:3000:3000 honox-tailwind-node",
+    "docker:clean": "docker rm -f honox-tailwind-node; docker image rm -f honox-tailwind-node:latest"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^1.6.3",
+    "hono": "^4.13.23",
+    "honox": "^0.1.63",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@hono/vite-build": "^1.11.1",
+    "@hono/vite-dev-server": "^0.26.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "catalog:",
+    "@typespec/http": "catalog:",
+    "@typespec/openapi": "catalog:",
+    "@typespec/openapi3": "catalog:",
+    "hono-takibi": "^0.35.24",
+    "tailwindcss": "^4.3.5",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

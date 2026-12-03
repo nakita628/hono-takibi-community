@@ -1,0 +1,19 @@
+# Weekly PRs that bump the Dockerfile base images (tag and digest).
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories:
+      - /samples/honox-panda-node
+      - /samples/honox-stylex-node
+      - /samples/honox-tailwind-node
+      - /samples/nextjs-panda-node
+      - /samples/nextjs-stylex-node
+      - /samples/nextjs-tailwind-node
+      - /samples/react-router-panda-node
+      - /samples/react-router-stylex-node
+      - /samples/react-router-tailwind-node
+      - /samples/tanstack-router-panda-node
+      - /samples/tanstack-router-stylex-node
+      - /samples/tanstack-router-tailwind-node
+    schedule:
+      interval: weekly

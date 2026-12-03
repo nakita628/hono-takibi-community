@@ -1,0 +1,47 @@
+{
+  "name": "tanstack-router-panda-node",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "panda codegen",
+    "dev": "vp dev --host",
+    "build": "vp build --mode client && vp build",
+    "start": "node dist/index.js",
+    "check": "vp check --fix",
+    "takibi": "hono-takibi",
+    "docker:build": "docker build -f Dockerfile --build-arg GIT_REVISION=$(git rev-parse HEAD) --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) -t tanstack-router-panda-node:latest ../..",
+    "docker:start": "docker run --rm --name tanstack-router-panda-node --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 256 -p 127.0.0.1:3000:3000 tanstack-router-panda-node",
+    "docker:clean": "docker rm -f tanstack-router-panda-node; docker image rm -f tanstack-router-panda-node:latest"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-openapi": "^1.6.3",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-router": "^1.170.46",
+    "hono": "^4.13.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hono/react-renderer": "^1.0.1",
+    "@hono/vite-build": "^1.11.1",
+    "@hono/vite-dev-server": "^0.26.1",
+    "@pandacss/dev": "^2.6.0",
+    "@pandacss/preset-base": "^2.6.0",
+    "@pandacss/preset-panda": "^2.6.0",
+    "@tanstack/react-query-devtools": "^5.108.4",
+    "@tanstack/react-router-devtools": "^1.167.4",
+    "@tanstack/router-plugin": "^1.170.0",
+    "@types/node": "catalog:",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typespec/http": "catalog:",
+    "@typespec/openapi": "catalog:",
+    "@typespec/openapi3": "catalog:",
+    "@vitejs/plugin-react": "^6.3.1",
+    "hono-takibi": "^0.35.24",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
