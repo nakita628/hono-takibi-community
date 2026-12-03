@@ -1,0 +1,11 @@
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+}
+
+/* The StyleX PostCSS plugin (postcss.config.cjs) replaces this line with the generated rules. */
+@stylex;

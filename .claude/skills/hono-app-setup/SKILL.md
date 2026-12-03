@@ -21,7 +21,7 @@ touching any file.
 | Header | Question | Options (label - description) |
 | --- | --- | --- |
 | Framework | Which frontend framework? | TanStack Router - SPA, file-based routes · React Router - SPA, routes in `main.tsx` · HonoX - SSR + islands on Hono · Vinext - Next.js App Router on Vite, **Cloudflare only** (Next.js App Router → `nextjs`, Node only, is reached through *Other*) |
-| CSS | Which CSS engine? | Tailwind CSS · Panda CSS |
+| CSS | Which CSS engine? | Tailwind CSS · Panda CSS · StyleX |
 
 `AskUserQuestion` allows at most 4 options, so Next.js is listed in the Vinext option's
 description; accept "Next.js" / "nextjs" typed in *Other*.
@@ -48,11 +48,11 @@ Then validate before generating:
 
 | Framework | Cloudflare Workers | Node.js + Docker |
 | --- | --- | --- |
-| TanStack Router (SPA) | `tanstack-router-{tailwind,panda}` | `tanstack-router-{tailwind,panda}-node` |
-| React Router (SPA, library mode) | `react-router-{tailwind,panda}` | `react-router-{tailwind,panda}-node` |
-| HonoX (SSR + islands) | `honox-{tailwind,panda}` | `honox-{tailwind,panda}-node` |
-| Vinext | `vinext-{tailwind,panda}` | - (Vinext is Cloudflare only) |
-| Next.js | - (Next.js is Node only) | `nextjs-{tailwind,panda}-node` |
+| TanStack Router (SPA) | `tanstack-router-{tailwind,panda,stylex}` | `tanstack-router-{tailwind,panda,stylex}-node` |
+| React Router (SPA, library mode) | `react-router-{tailwind,panda,stylex}` | `react-router-{tailwind,panda,stylex}-node` |
+| HonoX (SSR + islands) | `honox-{tailwind,panda,stylex}` | `honox-{tailwind,panda,stylex}-node` |
+| Vinext | `vinext-{tailwind,panda,stylex}` | - (Vinext is Cloudflare only) |
+| Next.js | - (Next.js is Node only) | `nextjs-{tailwind,panda,stylex}-node` |
 
 One app = one runtime. A Node app is the Cloudflare app's twin with the `-node` suffix; never put
 both runtimes in one app (no second vite config, no second server entry).
@@ -138,6 +138,19 @@ pnpm install && pnpm --filter <new-app> takibi
   `@pandacss/dev/postcss`; `style.css` = `@layer reset, base, tokens, recipes, utilities;`;
   `"prepare": "panda codegen"`; `styled-system` is generated (gitignored, not linted). Use full
   property names (`background`, `paddingInline`).
+- **StyleX**: styles are `stylex.create` objects applied with `{...stylex.props(styles.x)}` (also in
+  hono/jsx, which renders `className` as `class`). The CSS always comes from
+  `@stylexjs/postcss-plugin`: `postcss.config.cjs` compiles every file under `src/` (HonoX:
+  `app/`) and replaces the `@stylex;` line in the linked `style.css`. The JS is compiled by
+  `@stylexjs/unplugin` (Vite, listed first in `plugins`) with its `generateBundle`/`writeBundle`
+  hooks removed (`stylexCompileOnly()` in `vite.config.ts`). Its own CSS output would collect
+  only what one build sees (a HonoX client build misses the server routes), and it would rename
+  the stylesheet, which breaks Vite's CSS entries ("Cannot read properties of undefined (reading
+  'viteMetadata')") and the fixed `/static/style.css` link. Next.js compiles with `.babelrc`
+  (`next/babel` + `@stylexjs/babel-plugin`; Next.js rejects `.cjs`/`.mjs` Babel configs) and uses
+  the same `postcss.config.cjs`. HonoX on Cloudflare adds `@stylexjs/stylex` to both
+  `optimizeDeps.include` lists. Dev deps: `@stylexjs/unplugin` (not Next.js),
+  `@stylexjs/babel-plugin`, `@stylexjs/postcss-plugin`; dependency: `@stylexjs/stylex`.
 
 ## 6. Cloudflare Workers (cf CLI, no Wrangler)
 

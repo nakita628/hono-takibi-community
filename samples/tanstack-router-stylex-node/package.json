@@ -1,0 +1,47 @@
+{
+  "name": "tanstack-router-stylex-node",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev --host --port 8787",
+    "build": "vp build --mode client && vp build",
+    "start": "node dist/index.js",
+    "check": "vp check --fix",
+    "takibi": "hono-takibi",
+    "docker:build": "docker build -f Dockerfile --build-arg GIT_REVISION=$(git rev-parse HEAD) --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) -t tanstack-router-stylex-node:latest ../..",
+    "docker:start": "docker run --rm --name tanstack-router-stylex-node --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 256 -p 127.0.0.1:8787:8787 tanstack-router-stylex-node",
+    "docker:clean": "docker rm -f tanstack-router-stylex-node; docker image rm -f tanstack-router-stylex-node:latest"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-openapi": "^1.6.3",
+    "@stylexjs/stylex": "^0.19.2",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-router": "^1.170.46",
+    "hono": "^4.13.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hono/react-renderer": "^1.0.1",
+    "@hono/vite-build": "^1.11.1",
+    "@hono/vite-dev-server": "^0.26.1",
+    "@stylexjs/babel-plugin": "^0.19.2",
+    "@stylexjs/postcss-plugin": "^0.19.2",
+    "@stylexjs/unplugin": "^0.19.2",
+    "@tanstack/react-query-devtools": "^5.108.4",
+    "@tanstack/react-router-devtools": "^1.167.4",
+    "@tanstack/router-plugin": "^1.170.0",
+    "@types/node": "catalog:",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typespec/http": "catalog:",
+    "@typespec/openapi": "catalog:",
+    "@typespec/openapi3": "catalog:",
+    "@vitejs/plugin-react": "^6.3.1",
+    "hono-takibi": "^0.35.24",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
