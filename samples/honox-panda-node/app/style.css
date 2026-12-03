@@ -1,0 +1,2 @@
+/* Panda's PostCSS plugin replaces these layers with the CSS for the styles used in app/. */
+@layer reset, base, tokens, recipes, utilities;

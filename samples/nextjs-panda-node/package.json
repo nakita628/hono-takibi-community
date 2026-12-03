@@ -1,0 +1,38 @@
+{
+  "name": "nextjs-panda-node",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "panda codegen",
+    "dev": "next dev --hostname 0.0.0.0 --port 8787",
+    "build": "next build",
+    "start": "next start --port ${PORT:-8787}",
+    "check": "vp check --fix",
+    "takibi": "hono-takibi",
+    "docker:build": "docker build -f Dockerfile --build-arg GIT_REVISION=$(git rev-parse HEAD) --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) -t nextjs-panda-node:latest ../..",
+    "docker:start": "docker run --rm --name nextjs-panda-node --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 256 -p 127.0.0.1:8787:8787 nextjs-panda-node",
+    "docker:clean": "docker rm -f nextjs-panda-node; docker image rm -f nextjs-panda-node:latest"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^1.6.3",
+    "hono": "^4.13.23",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@pandacss/dev": "^2.6.0",
+    "@pandacss/preset-base": "^2.6.0",
+    "@pandacss/preset-panda": "^2.6.0",
+    "@types/node": "catalog:",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typespec/http": "catalog:",
+    "@typespec/openapi": "catalog:",
+    "@typespec/openapi3": "catalog:",
+    "hono-takibi": "^0.35.24",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
