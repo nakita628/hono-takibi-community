@@ -11,7 +11,7 @@
 # source-only change reuses this layer; the pnpm store is a cache mount, so it never ends up in
 # an image layer.
 # ---------------------------------------------------------------------------
-# Base images are pinned by tag AND digest; Dependabot (.github/dependabot.yml) bumps both.
+# Base images are pinned by tag AND digest.
 FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS deps
 ARG PNPM_VERSION=11.29.0
 ENV CI=true \

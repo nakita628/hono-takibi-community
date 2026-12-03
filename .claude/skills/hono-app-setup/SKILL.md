@@ -193,7 +193,7 @@ pnpm install && pnpm --filter <new-app> takibi
     the source, `pnpm install --frozen-lockfile --filter <app>` with the store on a
     `--mount=type=cache` (never in a layer), `CI=true`, pnpm version pinned;
   - build on `node:<ver>-trixie-slim`, run on `gcr.io/distroless/nodejs24-debian13:nonroot`, both
-    pinned by tag + digest (add the directory to `.github/dependabot.yml`);
+    pinned by tag + digest;
   - keep files root-owned, `USER 65532:65532`, `NODE_ENV=production` (Next.js also `PORT=8787`), `EXPOSE`,
     a Node `fetch` `HEALTHCHECK` on `/api/hello`, OCI labels from build args placed last,
     exec-form `CMD` so SIGTERM reaches the server;
