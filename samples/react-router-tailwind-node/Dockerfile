@@ -12,7 +12,7 @@
 # an image layer.
 # ---------------------------------------------------------------------------
 # Base images are pinned by tag AND digest; Dependabot (.github/dependabot.yml) bumps both.
-FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS deps
+FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS deps
 ARG PNPM_VERSION=11.29.0
 ENV CI=true
 RUN npm install --global --no-fund --no-audit --no-update-notifier "pnpm@${PNPM_VERSION}"
