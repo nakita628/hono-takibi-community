@@ -15,3 +15,7 @@ App name?   → honox-panda-node
 
 Created samples/honox-panda-node
 ```
+
+## License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
