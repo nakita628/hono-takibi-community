@@ -6,14 +6,6 @@ import { defineConfig } from 'vite-plus'
 // Generated files are neither formatted nor linted.
 const ignorePatterns = ['**/node_modules/**', '**/dist/**', 'app/backend/routes/index.ts']
 
-// StyleX's Vite plugin compiles `stylex.create` in the JS. Its own CSS output is dropped:
-// postcss.config.cjs writes the rules from every source file into the linked stylesheet, whereas
-// the plugin would only collect what one build sees and rename the stylesheet it appends to.
-function stylexCompileOnly() {
-  const { generateBundle: _generate, writeBundle: _write, ...plugin } = stylex.vite()
-  return plugin
-}
-
 export default defineConfig({
   fmt: {
     printWidth: 100,
@@ -29,7 +21,8 @@ export default defineConfig({
   },
   plugins: [
     // First, so every other plugin (and React Fast Refresh) sees the compiled styles.
-    stylexCompileOnly(),
+    // JS only: postcss.config.cjs writes the CSS, so the plugin's CSS output is switched off.
+    { ...stylex.vite(), generateBundle: undefined, writeBundle: undefined },
     // Dev runs app/server.ts. `--mode client` builds the islands and the stylesheet into dist/static.
     honox({ client: { input: ['/app/client.ts', '/app/style.css'] } }),
     // `vp build`: app/server.ts plus static file serving and the start code, bundled with every

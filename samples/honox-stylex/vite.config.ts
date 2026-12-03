@@ -11,14 +11,6 @@ const ignorePatterns = [
   '.cloudflare/**',
 ]
 
-// StyleX's Vite plugin compiles `stylex.create` in the JS. Its own CSS output is dropped:
-// postcss.config.cjs writes the rules from every source file into the linked stylesheet, whereas
-// the plugin would only collect what one build sees and rename the stylesheet it appends to.
-function stylexCompileOnly() {
-  const { generateBundle: _generate, writeBundle: _write, ...plugin } = stylex.vite()
-  return plugin
-}
-
 export default defineConfig({
   fmt: {
     printWidth: 100,
@@ -34,7 +26,8 @@ export default defineConfig({
   },
   plugins: [
     // First, so every other plugin (and React Fast Refresh) sees the compiled styles.
-    stylexCompileOnly(),
+    // JS only: postcss.config.cjs writes the CSS, so the plugin's CSS output is switched off.
+    { ...stylex.vite(), generateBundle: undefined, writeBundle: undefined },
     // HonoX's own dev server is switched off: cloudflare() runs app/server.ts in workerd instead.
     honox({ devServer: { exclude: [/.*/] } }),
     // The Worker is built as the `ssr` environment, which is what HonoX's island transform targets.

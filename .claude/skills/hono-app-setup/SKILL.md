@@ -143,7 +143,7 @@ pnpm install && pnpm --filter <new-app> takibi
   `@stylexjs/postcss-plugin`: `postcss.config.cjs` compiles every file under `src/` (HonoX:
   `app/`) and replaces the `@stylex;` line in the linked `style.css`. The JS is compiled by
   `@stylexjs/unplugin` (Vite, listed first in `plugins`) with its `generateBundle`/`writeBundle`
-  hooks removed (`stylexCompileOnly()` in `vite.config.ts`). Its own CSS output would collect
+  hooks set to `undefined` in `vite.config.ts`. Its own CSS output would collect
   only what one build sees (a HonoX client build misses the server routes), and it would rename
   the stylesheet, which breaks Vite's CSS entries ("Cannot read properties of undefined (reading
   'viteMetadata')") and the fixed `/static/style.css` link. Next.js compiles with `.babelrc`
