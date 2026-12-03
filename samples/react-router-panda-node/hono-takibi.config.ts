@@ -25,6 +25,6 @@ export default defineConfig({
   docs: {
     output: 'api.md',
     curl: true,
-    baseUrl: 'http://localhost:8787',
+    baseUrl: 'http://localhost:5173',
   },
 })

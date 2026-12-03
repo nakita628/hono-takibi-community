@@ -43,11 +43,11 @@ COPY --from=build /repo/samples/tanstack-router-panda-node/dist ./dist
 
 # Numeric UID/GID (distroless `nonroot`) so Kubernetes `runAsNonRoot` can verify it.
 USER 65532:65532
-EXPOSE 8787
+EXPOSE 3000
 
 # No curl in distroless: probe the API with Node itself.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=1s --retries=3 \
-    CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:8787/api/hello').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:3000/api/hello').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
 # These change on every build, so they come last and do not bust the cache above.
 ARG GIT_REVISION=unknown

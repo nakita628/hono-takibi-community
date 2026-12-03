@@ -4,13 +4,13 @@
   "type": "module",
   "scripts": {
     "prepare": "panda codegen",
-    "dev": "vp dev --host --port 8787",
+    "dev": "vp dev --host",
     "build": "vp build --mode client && vp build",
     "start": "node dist/index.js",
     "check": "vp check --fix",
     "takibi": "hono-takibi",
     "docker:build": "docker build -f Dockerfile --build-arg GIT_REVISION=$(git rev-parse HEAD) --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) -t honox-panda-node:latest ../..",
-    "docker:start": "docker run --rm --name honox-panda-node --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 256 -p 127.0.0.1:8787:8787 honox-panda-node",
+    "docker:start": "docker run --rm --name honox-panda-node --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 256 -p 127.0.0.1:3000:3000 honox-panda-node",
     "docker:clean": "docker rm -f honox-panda-node; docker image rm -f honox-panda-node:latest"
   },
   "dependencies": {

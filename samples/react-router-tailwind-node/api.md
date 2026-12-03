@@ -11,7 +11,7 @@
 > Code samples
 
 ```bash
-curl http://localhost:8787/api/hello \
+curl http://localhost:5173/api/hello \
   -H 'Accept: application/json'
 ```
 

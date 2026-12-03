@@ -41,8 +41,9 @@ export default defineConfig({
     devServer({ entry: 'src/index.tsx' }),
     // `vp build`: src/index.tsx plus static file serving and the start code, bundled with every
     // dependency into dist/index.js (no node_modules at runtime).
-    // Listens on 8787. On SIGTERM (`docker stop`) in-flight requests finish first (10 s at most).
-    build({ staticRoot: './dist', port: 8787, shutdownTimeoutMs: 10_000 }),
+    // Listens on the default port 3000. shutdownTimeoutMs adds the SIGTERM handler: without it node
+    // (PID 1 in the container) ignores `docker stop` and is killed after 10 s mid-request.
+    build({ staticRoot: './dist', shutdownTimeoutMs: 10_000 }),
   ],
   resolve: { tsconfigPaths: true },
   // `vp build --mode client`: there is no index.html, so the entries are named here and written to

@@ -76,7 +76,7 @@ pnpm install && pnpm --filter <new-app> takibi
 - Toolchain: Vite+ (`vp dev`, `vp build`, `vp preview`, `vp check --fix`). fmt/lint config lives in
   each app's `vite.config.ts` (`fmt` + `lint` blocks, generated files in `ignorePatterns`).
   Next.js builds with `next`; its `vite.config.ts` only holds fmt/lint for `vp check`.
-- Port **8787** everywhere (`--host` / `--hostname 0.0.0.0` in dev; Next.js reads `PORT` in production).
+- Port **8787** for Cloudflare and Next.js apps (`--host` / `--hostname 0.0.0.0` in dev; Next.js reads `PORT` in production). Vite + Node apps use Vite's and the plugin's defaults: dev 5173, production 3000.
 - `@/*` -> `./src/*` (HonoX: `@/*` -> `./*`, so imports read `@/app/...`).
 - tsconfig (same set in every app; copy it from a sample): the bundler compiles, `tsc` only
   checks - `module: preserve`, `noEmit`, `isolatedModules`, `verbatimModuleSyntax`,
@@ -176,10 +176,12 @@ pnpm install && pnpm --filter <new-app> takibi
 ## 7. Node.js and Docker
 
 - SPA / HonoX: `@hono/vite-dev-server` in dev, `@hono/vite-build/node` with
-  `build({ staticRoot: './dist', port: 8787, shutdownTimeoutMs: 10_000 })` -> one bundled
-  `dist/index.js` + `dist/static`. The plugin writes the `serve()` call and the SIGTERM drain itself:
-  no hand-written start hook. The port is fixed at build time (not read from `PORT`), so these
-  Dockerfiles set no `PORT` and probe `127.0.0.1:8787`. `build: vp build --mode client && vp build`,
+  `build({ staticRoot: './dist', shutdownTimeoutMs: 10_000 })` -> one bundled `dist/index.js` +
+  `dist/static`. **Default ports**: `vp dev --host` (5173), the built server 3000 (no `port`
+  option, no `--port`); the Dockerfile `EXPOSE`s / probes 3000 and `docker:start` maps 3000. No
+  hand-written start hook. Keep `shutdownTimeoutMs`: it is what adds the SIGTERM handler -
+  without it node, PID 1 in the container, ignores `docker stop` and is killed after 10 s
+  (measured). `build: vp build --mode client && vp build`,
   `start: node dist/index.js`; the image copies only `dist` (no node_modules).
 - Next.js: `output: 'standalone'` + `outputFileTracingRoot` = repo root; `start: next start`;
   the image copies `.next/standalone` and `.next/static` and runs `samples/<app>/server.js` with
@@ -209,7 +211,7 @@ show only source files.
 ## 9. Verify before reporting done
 
 1. `pnpm --filter <app> check` and `pnpm --filter <app> build` pass.
-2. `dev` and `preview` / `start`: `curl localhost:8787/api/hello` -> `{"message":"Hono🔥"}`,
+2. `dev` and `preview` / `start` (on the app's port): `curl localhost:<port>/api/hello` -> `{"message":"Hono🔥"}`,
    `/api/<unknown>` -> 404 (Node SPAs answer it with the HTML shell, 200), and in a browser the page is styled, the button fetches the message
    and the console has no errors. Start dev from a cold cache (`rm -rf node_modules/.vite`) once.
 3. Node apps: `docker:build`, `docker:start`; probe from a sidecar container, wait for `healthy`,
