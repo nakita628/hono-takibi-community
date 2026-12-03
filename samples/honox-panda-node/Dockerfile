@@ -35,8 +35,7 @@ RUN pnpm --filter honox-panda-node build
 # so only dist is copied (no node_modules).
 # ---------------------------------------------------------------------------
 FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:8beef58914f2d015cc01f24e8b004761363b7613163049cb7b751eb475cfe5a7 AS runtime
-ENV NODE_ENV=production \
-    PORT=8787
+ENV NODE_ENV=production
 WORKDIR /app
 
 # Files stay owned by root: the runtime user can read them but not change them.
@@ -48,7 +47,7 @@ EXPOSE 8787
 
 # No curl in distroless: probe the API with Node itself.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=1s --retries=3 \
-    CMD ["/nodejs/bin/node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/api/hello`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:8787/api/hello').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
 # These change on every build, so they come last and do not bust the cache above.
 ARG GIT_REVISION=unknown

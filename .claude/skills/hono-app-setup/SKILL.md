@@ -76,7 +76,7 @@ pnpm install && pnpm --filter <new-app> takibi
 - Toolchain: Vite+ (`vp dev`, `vp build`, `vp preview`, `vp check --fix`). fmt/lint config lives in
   each app's `vite.config.ts` (`fmt` + `lint` blocks, generated files in `ignorePatterns`).
   Next.js builds with `next`; its `vite.config.ts` only holds fmt/lint for `vp check`.
-- Port **8787** everywhere (`--host` / `--hostname 0.0.0.0` in dev, `PORT` in production).
+- Port **8787** everywhere (`--host` / `--hostname 0.0.0.0` in dev; Next.js reads `PORT` in production).
 - `@/*` -> `./src/*` (HonoX: `@/*` -> `./*`, so imports read `@/app/...`).
 - tsconfig (same set in every app; copy it from a sample): the bundler compiles, `tsc` only
   checks - `module: preserve`, `noEmit`, `isolatedModules`, `verbatimModuleSyntax`,
@@ -176,8 +176,10 @@ pnpm install && pnpm --filter <new-app> takibi
 ## 7. Node.js and Docker
 
 - SPA / HonoX: `@hono/vite-dev-server` in dev, `@hono/vite-build/node` with
-  `entryContentAfterHooks: [startServer]` (listens on `PORT`, drains on SIGTERM) -> one bundled
-  `dist/index.js` + `dist/static`. `build: vp build --mode client && vp build`,
+  `build({ staticRoot: './dist', port: 8787, shutdownTimeoutMs: 10_000 })` -> one bundled
+  `dist/index.js` + `dist/static`. The plugin writes the `serve()` call and the SIGTERM drain itself:
+  no hand-written start hook. The port is fixed at build time (not read from `PORT`), so these
+  Dockerfiles set no `PORT` and probe `127.0.0.1:8787`. `build: vp build --mode client && vp build`,
   `start: node dist/index.js`; the image copies only `dist` (no node_modules).
 - Next.js: `output: 'standalone'` + `outputFileTracingRoot` = repo root; `start: next start`;
   the image copies `.next/standalone` and `.next/static` and runs `samples/<app>/server.js` with
@@ -190,7 +192,7 @@ pnpm install && pnpm --filter <new-app> takibi
     `--mount=type=cache` (never in a layer), `CI=true`, pnpm version pinned;
   - build on `node:<ver>-trixie-slim`, run on `gcr.io/distroless/nodejs24-debian13:nonroot`, both
     pinned by tag + digest (add the directory to `.github/dependabot.yml`);
-  - keep files root-owned, `USER 65532:65532`, `NODE_ENV=production`, `PORT=8787`, `EXPOSE`,
+  - keep files root-owned, `USER 65532:65532`, `NODE_ENV=production` (Next.js also `PORT=8787`), `EXPOSE`,
     a Node `fetch` `HEALTHCHECK` on `/api/hello`, OCI labels from build args placed last,
     exec-form `CMD` so SIGTERM reaches the server;
   - pass `docker build --check` with no warnings. `docker:start` runs
