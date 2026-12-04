@@ -2,7 +2,7 @@ import { zValidator } from '@hono/zod-validator'
 import { createRoute } from 'honox/factory'
 import * as z from 'zod'
 
-import { makeWikiPath } from '@/app/components/wiki-path'
+import { makeWikiPath } from '@/app/utils/wiki-path'
 
 const TitleSchema = z
   .string()

@@ -1,7 +1,7 @@
 // Inline runs and blocks are a positional split of one wikitext body: the same text can repeat and
 // nothing carries an id of its own, so the position is the identity here.
 // oxlint-disable react/no-array-index-key
-import { makeWikiPath } from '@/app/components/wiki-path'
+import { makeWikiPath } from '@/app/utils/wiki-path'
 
 /** One inline element of a rendered body (`Inline` in the contract). */
 type WikiInline = {
@@ -28,7 +28,7 @@ function Inline({ inline }: { inline: WikiInline }) {
   if (inline.kind === 'link') {
     return (
       <a
-        class={inline.exists ? undefined : 'new'}
+        class={inline.exists ? 'text-wiki-link visited:text-wiki-visited' : 'text-wiki-red'}
         title={inline.exists ? undefined : `${inline.target ?? ''} (page does not exist)`}
         href={makeWikiPath(inline.target ?? inline.text, inline.exists ? '' : '/edit')}
       >
@@ -38,7 +38,12 @@ function Inline({ inline }: { inline: WikiInline }) {
   }
   if (inline.kind === 'extlink') {
     return (
-      <a href={inline.target ?? '#'} rel="nofollow noopener" target="_blank">
+      <a
+        class="text-wiki-link visited:text-wiki-visited"
+        href={inline.target ?? '#'}
+        rel="nofollow noopener"
+        target="_blank"
+      >
         {inline.text}
       </a>
     )
@@ -63,20 +68,27 @@ function Inlines({ inlines }: { inlines: readonly WikiInline[] }) {
   )
 }
 
+/** The heading element and its style for each level the parser emits (2-4). */
+const HEADINGS = [
+  { tag: 'h2', class: 'mt-7 mb-2 border-b border-wiki-border pb-0.5 font-serif text-2xl' },
+  { tag: 'h3', class: 'mt-5 mb-1.5 text-xl font-bold' },
+  { tag: 'h4', class: 'mt-4 mb-1 text-lg font-bold' },
+] as const
+
 /** Render one block: a heading (h2-h4, with its anchor), a bullet list, a quote or a paragraph. */
 function Block({ block }: { block: WikiBlocks[number] }) {
   if (block.kind === 'heading') {
-    // The parser emits levels 2-4 only.
-    const Heading = (['h2', 'h3', 'h4'] as const)[block.level - 2] ?? 'h4'
+    const heading = HEADINGS[block.level - 2] ?? HEADINGS[2]
+    const Heading = heading.tag
     return (
-      <Heading id={block.anchor}>
+      <Heading id={block.anchor} class={heading.class}>
         <Inlines inlines={block.inlines} />
       </Heading>
     )
   }
   if (block.kind === 'list') {
     return (
-      <ul>
+      <ul class="mb-3 ml-6 list-disc">
         {block.items.map((item, index) => (
           <li key={index}>
             <Inlines inlines={item.inlines} />
@@ -87,13 +99,13 @@ function Block({ block }: { block: WikiBlocks[number] }) {
   }
   if (block.kind === 'quote') {
     return (
-      <blockquote>
+      <blockquote class="mb-3 ml-6 text-wiki-muted">
         <Inlines inlines={block.inlines} />
       </blockquote>
     )
   }
   return (
-    <p>
+    <p class="mb-3">
       <Inlines inlines={block.inlines} />
     </p>
   )
@@ -105,7 +117,7 @@ function Block({ block }: { block: WikiBlocks[number] }) {
  */
 export default function WikitextView({ blocks }: { blocks: WikiBlocks }) {
   return (
-    <div class="wikitext">
+    <div class="text-[0.95rem] leading-[1.75]">
       {blocks.map((block, index) => (
         <Block key={index} block={block} />
       ))}

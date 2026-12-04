@@ -4,7 +4,7 @@ import { createRoute } from 'honox/factory'
 import * as z from 'zod'
 
 import * as PageUseCase from '@/app/api/usecases'
-import { makeWikiPath } from '@/app/components/wiki-path'
+import { makeWikiPath } from '@/app/utils/wiki-path'
 
 /** Pages listed per index page. */
 const ROWS = 100

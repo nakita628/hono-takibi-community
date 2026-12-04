@@ -4,8 +4,8 @@ import { createRoute } from 'honox/factory'
 import * as z from 'zod'
 
 import * as PageUseCase from '@/app/api/usecases'
-import { makeWikiPath } from '@/app/components/wiki-path'
 import WikitextView from '@/app/components/wikitext-view'
+import { makeWikiPath } from '@/app/utils/wiki-path'
 
 const TitleSchema = z
   .string()

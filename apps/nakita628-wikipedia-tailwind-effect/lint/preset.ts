@@ -15,7 +15,8 @@
 //   backend : app/api/* (handlers -> usecases -> services -> infra; domain is used by usecases only)
 //   frontend: app/routes (HonoX file routes, rendered on the server with hono/jsx),
 //             app/islands (client components, hydrated; they call the API through the generated
-//             SWR hooks in app/hooks), app/components (pure server components)
+//             SWR hooks in app/hooks), app/components (pure server components),
+//             app/utils (plain frontend functions, no markup)
 
 import type { OxfmtConfig } from 'vite-plus/fmt'
 import type { OxlintConfig, OxlintOverride } from 'vite-plus/lint'
@@ -1088,8 +1089,8 @@ export function preset(options: PresetOptions = {}) {
     'app/lib/client.ts',
   ] as const
 
-  // Frontend code: server-rendered routes, hydrated islands and pure server components.
-  const front = ['app/routes/**', 'app/islands/**', 'app/components/**']
+  // Frontend code: server-rendered routes, hydrated islands, pure server components and their helpers.
+  const front = ['app/routes/**', 'app/islands/**', 'app/components/**', 'app/utils/**']
 
   // Import restrictions per backend layer. Dependencies go one way: handlers -> usecases -> services -> infra.
   const layerOverrides = [
