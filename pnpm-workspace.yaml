@@ -1,4 +1,5 @@
 packages:
+  - apps/*
   - samples/*
 
 # Versions shared by several samples are decided once here (`catalog:` in package.json).
@@ -17,6 +18,9 @@ overrides:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
 
 allowBuilds:
+  # prisma only runs the hekireki generators; no engines are needed.
+  '@prisma/engines': false
+  prisma: false
   esbuild: true
   sharp: true
   workerd: true

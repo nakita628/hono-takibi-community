@@ -69,7 +69,7 @@ pnpm install && pnpm --filter <new-app> takibi
 
 ## 2. Workspace rules
 
-- pnpm workspace (`samples/*`), versions shared through the `catalog:` in `pnpm-workspace.yaml`
+- pnpm workspace (`apps/*` for apps, `samples/*` for templates), versions shared through the `catalog:` in `pnpm-workspace.yaml`
   (`typescript`, `vite-plus`, `@types/node`, `@typespec/*`). The `vite` override points at
   Vite+'s core so every plugin shares one Vite. Add other deps with `pnpm add <pkg>` (latest);
   `minimumReleaseAge` may refuse a version published in the last 24 h - take the previous one.

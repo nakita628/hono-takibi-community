@@ -17,6 +17,8 @@ dist
 routeTree.gen.ts
 styled-system
 next-env.d.ts
+# drizzle-kit migrations: generated from the schema with `pnpm generate`, not committed
+drizzle
 # written (and re-written) by `next dev`
 samples/*/AGENTS.md
 

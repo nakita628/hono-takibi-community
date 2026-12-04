@@ -1,0 +1,73 @@
+@import 'tailwindcss' source('../app');
+
+@theme {
+  --font-serif: 'Linux Libertine', Georgia, Times, serif;
+
+  --color-wiki-text: #202122;
+  --color-wiki-muted: #54595d;
+  --color-wiki-link: #3366cc;
+  --color-wiki-visited: #795cb2;
+  --color-wiki-red: #d33;
+  --color-wiki-border: #a2a9b1;
+  --color-wiki-surface: #f8f9fa;
+}
+
+/* An island wrapper must not add a box of its own. */
+honox-island {
+  display: contents;
+}
+
+.wikitext {
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.wikitext h2 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--color-wiki-border);
+}
+
+.wikitext h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 1.25rem;
+  margin-bottom: 0.35rem;
+}
+
+.wikitext h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.wikitext p {
+  margin-bottom: 0.7rem;
+}
+
+.wikitext ul {
+  list-style: disc;
+  margin: 0 0 0.7rem 1.6rem;
+}
+
+.wikitext blockquote {
+  margin: 0 0 0.7rem 1.6rem;
+  color: var(--color-wiki-muted);
+}
+
+.wikitext a {
+  color: var(--color-wiki-link);
+}
+
+.wikitext a:visited {
+  color: var(--color-wiki-visited);
+}
+
+/* A link to a page that does not exist yet (a red link). */
+.wikitext a.new {
+  color: var(--color-wiki-red);
+}

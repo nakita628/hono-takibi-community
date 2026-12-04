@@ -1,0 +1,9 @@
+# Lint only. Code generation is hono-takibi's job: hono-takibi calls the compiler's compile() API
+# directly, so it does not read this file.
+emit: []
+
+linter:
+  extends:
+    - 'typespeclint/recommended'
+    # The lint rules of @typespec/http itself
+    - '@typespec/http/all'

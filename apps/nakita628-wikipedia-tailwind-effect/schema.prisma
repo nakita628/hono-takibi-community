@@ -1,0 +1,172 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator Hekireki-ER {
+  provider = "hekireki-er"
+  outputs  = ["ER.svg"]
+}
+
+generator Hekireki-Drizzle {
+  provider = "hekireki-drizzle"
+  output   = "app/db/schema.ts"
+}
+
+/// A user account. Better Auth owns this table and its shape (https://better-auth.com/docs/concepts/database).
+model User {
+  /// User ID (issued by Better Auth)
+  id            String     @id
+  /// Display name, shown as the author of an edit
+  name          String
+  /// Email address used to sign in
+  email         String     @unique
+  /// Whether the email address has been verified
+  emailVerified Boolean    @default(false)
+  /// Avatar image URL
+  image         String?
+  /// Creation time
+  createdAt     DateTime
+  /// Last update time
+  updatedAt     DateTime
+  /// This user's sessions
+  sessions      Session[]
+  /// This user's sign-in methods
+  accounts      Account[]
+  /// The revisions this user saved
+  revisions     Revision[]
+
+  @@map("user")
+}
+
+/// A signed-in session. Its token is what the session cookie carries (Better Auth).
+model Session {
+  /// Session ID
+  id        String   @id
+  /// Expiry time
+  expiresAt DateTime
+  /// Session token
+  token     String   @unique
+  /// Creation time
+  createdAt DateTime
+  /// Last update time
+  updatedAt DateTime
+  /// IP address the session was created from
+  ipAddress String?
+  /// User-Agent the session was created from
+  userAgent String?
+  /// The user signed in
+  userId    String
+  /// The user this belongs to
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+/// A way to sign in: the email and password hash, or an external provider (Better Auth).
+model Account {
+  /// Account row ID
+  id                    String    @id
+  /// The ID the provider gives the account (the user ID for email and password)
+  accountId             String
+  /// The provider (`credential` for email and password)
+  providerId            String
+  /// The user this account signs in as
+  userId                String
+  /// Provider access token
+  accessToken           String?
+  /// Provider refresh token
+  refreshToken          String?
+  /// Provider ID token
+  idToken               String?
+  /// Access token expiry
+  accessTokenExpiresAt  DateTime?
+  /// Refresh token expiry
+  refreshTokenExpiresAt DateTime?
+  /// Granted scope
+  scope                 String?
+  /// Password hash (email and password only)
+  password              String?
+  /// Creation time
+  createdAt             DateTime
+  /// Last update time
+  updatedAt             DateTime
+  /// The user this belongs to
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+/// A pending verification, such as an email confirmation or a password reset (Better Auth).
+model Verification {
+  /// Verification ID
+  id         String    @id
+  /// What is being verified (for example an email address)
+  identifier String
+  /// The value to check against
+  value      String
+  /// Expiry time
+  expiresAt  DateTime
+  /// Creation time
+  createdAt  DateTime?
+  /// Last update time
+  updatedAt  DateTime?
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// A wiki page: one title in one namespace. Its content lives in its revisions.
+model Page {
+  /// Page ID (server-issued cuid2)
+  id        String     @id @default(cuid(2))
+  /// Namespace (0 = article, 1 = talk, ...)
+  namespace Int
+  /// Normalized title (spaces stored as `_`, first character capitalized)
+  title     String
+  /// Creation time
+  createdAt DateTime   @default(now())
+  /// This page's revisions
+  revisions Revision[]
+
+  @@unique([namespace, title])
+  @@map("pages")
+}
+
+/// One saved version of a page body. Revisions are append-only; the newest is the current text.
+model Revision {
+  /// Revision ID (server-issued cuid2)
+  id        String     @id @default(cuid(2))
+  /// The page this revision belongs to
+  pageId    String
+  /// The revision this one was edited from (null for the first revision)
+  parentId  String?
+  /// The signed-in user who saved it (null for an anonymous edit)
+  userId    String?
+  /// Body (wikitext)
+  body      String
+  /// Edit summary
+  comment   String     @default("")
+  /// Whether the editor marked it as a minor edit
+  isMinor   Boolean    @default(false)
+  /// UTF-8 byte size of the body
+  byteSize  Int
+  /// Byte size change from the parent revision
+  byteDiff  Int        @default(0)
+  /// Creation time
+  createdAt DateTime   @default(now())
+  /// The page this belongs to
+  page      Page       @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  /// The user who saved it; an edit stays in the history, anonymous, when its user is deleted
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// The revision this was edited from
+  parent    Revision?  @relation("RevisionParent", fields: [parentId], references: [id])
+  /// Revisions edited from this one
+  children  Revision[] @relation("RevisionParent")
+
+  @@index([pageId, createdAt, id])
+  @@index([parentId])
+  @@index([userId])
+  @@map("revisions")
+}
