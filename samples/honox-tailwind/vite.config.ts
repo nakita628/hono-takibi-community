@@ -7,7 +7,8 @@ import { defineConfig } from 'vite-plus'
 const ignorePatterns = [
   '**/node_modules/**',
   '**/dist/**',
-  'app/backend/routes/index.ts',
+  'app/api/routes/index.ts',
+  'app/hooks/index.ts',
   '.cloudflare/**',
 ]
 
@@ -26,6 +27,20 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   plugins: [
+    // SWR imports `react`: resolve it to hono/jsx, whose hooks it then uses - the DOM runtime for
+    // the browser, the string renderer for the server. `resolve.alias` cannot differ per
+    // environment, so this is done in `resolveId`.
+    {
+      name: 'hono-jsx-alias',
+      enforce: 'pre',
+      resolveId(id, importer) {
+        if (id !== 'react' && id !== 'react-dom' && id !== 'use-sync-external-store/shim') {
+          return undefined
+        }
+        const jsx = this.environment.config.consumer === 'client' ? 'hono/jsx/dom' : 'hono/jsx'
+        return this.resolve(jsx, importer, { skipSelf: true })
+      },
+    },
     // HonoX's own dev server is switched off: cloudflare() runs app/server.ts in workerd instead.
     honox({ devServer: { exclude: [/.*/] } }),
     tailwindcss(),
@@ -48,12 +63,23 @@ export default defineConfig({
           'hono/jsx/jsx-dev-runtime',
           'honox/factory',
           'honox/vite/components',
+          'swr > dequal/lite',
         ],
+        // Pre-bundled, SWR would be fixed to the real `react`, bypassing hono-jsx-alias.
+        exclude: ['swr'],
       },
     },
     client: {
       optimizeDeps: {
-        include: ['hono/client', 'hono/jsx', 'hono/jsx/jsx-dev-runtime', 'honox/vite/components'],
+        include: [
+          'hono/client',
+          'hono/jsx',
+          'hono/jsx/dom',
+          'hono/jsx/jsx-dev-runtime',
+          'honox/vite/components',
+          'swr > dequal/lite',
+        ],
+        exclude: ['swr'],
       },
       build: {
         rollupOptions: {

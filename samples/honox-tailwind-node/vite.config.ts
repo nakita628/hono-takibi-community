@@ -4,7 +4,12 @@ import honox from 'honox/vite'
 import { defineConfig } from 'vite-plus'
 
 // Generated files are neither formatted nor linted.
-const ignorePatterns = ['**/node_modules/**', '**/dist/**', 'app/backend/routes/index.ts']
+const ignorePatterns = [
+  '**/node_modules/**',
+  '**/dist/**',
+  'app/api/routes/index.ts',
+  'app/hooks/index.ts',
+]
 
 export default defineConfig({
   fmt: {
@@ -21,6 +26,20 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   plugins: [
+    // SWR imports `react`: resolve it to hono/jsx, whose hooks it then uses - the DOM runtime for
+    // the browser, the string renderer for the server. `resolve.alias` cannot differ per
+    // environment, so this is done in `resolveId`.
+    {
+      name: 'hono-jsx-alias',
+      enforce: 'pre',
+      resolveId(id, importer) {
+        if (id !== 'react' && id !== 'react-dom' && id !== 'use-sync-external-store/shim') {
+          return undefined
+        }
+        const jsx = this.environment.config.consumer === 'client' ? 'hono/jsx/dom' : 'hono/jsx'
+        return this.resolve(jsx, importer, { skipSelf: true })
+      },
+    },
     // Dev runs app/server.ts. `--mode client` builds the islands and the stylesheet into dist/static.
     honox({ client: { input: ['/app/client.ts', '/app/style.css'] } }),
     tailwindcss(),
@@ -31,4 +50,20 @@ export default defineConfig({
     build({ staticRoot: './dist', shutdownTimeoutMs: 10_000 }),
   ],
   resolve: { tsconfigPaths: true },
+  // SWR goes through Vite (and so hono-jsx-alias) everywhere: not pre-bundled for the browser, not
+  // left to Node's own `import` on the server. The browser's other deps are optimized up front:
+  // found lazily, they trigger a re-optimization that fails the first island import.
+  optimizeDeps: {
+    include: [
+      'hono/client',
+      'hono/jsx',
+      'hono/jsx/dom',
+      'hono/jsx/jsx-dev-runtime',
+      'honox/client',
+      'honox/vite/components',
+      'swr > dequal/lite',
+    ],
+    exclude: ['swr'],
+  },
+  ssr: { noExternal: ['swr'] },
 })

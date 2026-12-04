@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 import { useState } from 'hono/jsx'
 
-import { client } from '@/app/lib'
+import { useGetHello } from '@/app/hooks'
 
 const styles = stylex.create({
   root: { display: 'flex', flexDirection: 'column', gap: '1rem' },
@@ -17,22 +17,16 @@ const styles = stylex.create({
   message: { fontSize: '1.25rem', fontWeight: 700 },
 })
 
-/** Client-side island: calls the API through the generated, typed client. */
+/** Client-side island: fetches the API through the generated SWR hook once the button is pressed. */
 export default function Hello() {
-  const [message, setMessage] = useState('')
+  const [enabled, setEnabled] = useState(false)
+  const { data } = useGetHello({ swr: { enabled } })
   return (
     <div {...stylex.props(styles.root)}>
-      <button
-        type="button"
-        onClick={async () => {
-          const res = await client.hello.$get()
-          if (res.ok) setMessage((await res.json()).message)
-        }}
-        {...stylex.props(styles.button)}
-      >
+      <button type="button" onClick={() => setEnabled(true)} {...stylex.props(styles.button)}>
         Get Message
       </button>
-      <h2 {...stylex.props(styles.message)}>{message}</h2>
+      <h2 {...stylex.props(styles.message)}>{data?.message}</h2>
     </div>
   )
 }

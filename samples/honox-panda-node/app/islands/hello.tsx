@@ -1,19 +1,17 @@
 import { useState } from 'hono/jsx'
 
-import { client } from '@/app/lib'
+import { useGetHello } from '@/app/hooks'
 import { css } from '@/app/styled-system/css'
 
-/** Client-side island: calls the API through the generated, typed client. */
+/** Client-side island: fetches the API through the generated SWR hook once the button is pressed. */
 export default function Hello() {
-  const [message, setMessage] = useState('')
+  const [enabled, setEnabled] = useState(false)
+  const { data } = useGetHello({ swr: { enabled } })
   return (
     <div class={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
       <button
         type="button"
-        onClick={async () => {
-          const res = await client.hello.$get()
-          if (res.ok) setMessage((await res.json()).message)
-        }}
+        onClick={() => setEnabled(true)}
         class={css({
           borderRadius: 'md',
           background: 'orange.500',
@@ -26,7 +24,7 @@ export default function Hello() {
       >
         Get Message
       </button>
-      <h2 class={css({ fontSize: 'xl', fontWeight: 'bold' })}>{message}</h2>
+      <h2 class={css({ fontSize: 'xl', fontWeight: 'bold' })}>{data?.message}</h2>
     </div>
   )
 }

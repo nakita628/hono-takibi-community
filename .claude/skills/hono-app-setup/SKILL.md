@@ -99,9 +99,14 @@ pnpm install && pnpm --filter <new-app> takibi
 - `src/api/index.ts` creates `app = new OpenAPIHono({ defaultHook })` at the **root**, sets
   `app.onError`, then `export const api = app.basePath('/api').openapi(...)`. Keeping `app` at the
   root lets an entry add `app.get('*', ...)`; `api` (shared router) is what `hc` is typed with.
-- HonoX follows `hono-100-apps/apps/wikipedia`: the API lives in `app/backend` with no basePath,
-  is mounted by the file route `app/routes/api/index.ts`, and `app/lib/client.ts` is
-  `hc<typeof api>('/api')` (written by hand, no `client` in the takibi config).
+- HonoX follows `hono-100-apps`: the API lives in `app/api` (`app/api/routes`, `app/api/handlers`)
+  with **no basePath** (`export const api = app.openapi(...)`), is mounted on `/api` by the file
+  route `app/routes/api/index.ts`. Its takibi config has no top-level `basePath`; instead
+  `client: { output: 'app/lib/client.ts', baseUrl: '/api' }` generates `hcWithType('/api')`
+  (hono-takibi 0.35.25+), and `docs.baseUrl` ends in `/api`.
+- Data fetching: SPAs use TanStack Query (`tanstack-query` in the takibi config), HonoX uses
+  **SWR** (`swr: { output: 'app/hooks/index.ts' }`; islands call `useGetHello({ swr: { enabled } })`).
+  The hooks file is generated (in `ignorePatterns`).
 - Errors are RFC 9457 `application/problem+json`.
 
 ## 4. Entries and CSS (link the stylesheet, do not import it)
@@ -115,6 +120,14 @@ pnpm install && pnpm --filter <new-app> takibi
 | Vinext | `src/app/layout.tsx` | `import styleHref from '@/style.css?url'` + `<link href={styleHref}>` |
 | Next.js | `src/app/layout.tsx` | `import '@/style.css'` - the only way Next.js loads global CSS |
 
+- HonoX + SWR: SWR imports `react`; the inline `hono-jsx-alias` plugin in `vite.config.ts` resolves `react`, `react-dom`
+  and `use-sync-external-store/shim` to `hono/jsx/dom` for the browser and `hono/jsx` for the
+  server (by `this.environment.config.consumer`; `resolve.alias` cannot differ per environment).
+  `swr` is in `optimizeDeps.exclude` (pre-bundled it keeps the real React; `swr > dequal/lite` is
+  included instead) and, on Node, in `ssr.noExternal`. Node HonoX lists its browser deps in
+  `optimizeDeps.include` (`hono/client`, `hono/jsx`, `hono/jsx/dom`, `hono/jsx/jsx-dev-runtime`,
+  `honox/client`, `honox/vite/components`), or a cold dev start fails the first island import.
+  No `react` package is used at runtime (pnpm installs it only as SWR's peer).
 - `src/main.tsx` assembles the app: QueryClient + router + providers. Root element check:
   ```tsx
   const rootElement = document.getElementById('root')
@@ -169,7 +182,8 @@ pnpm install && pnpm --filter <new-app> takibi
 - HonoX on workerd: `honox({ devServer: { exclude: [/.*/] } })` hands requests to the Worker, and
   `environments.ssr.optimizeDeps.include` / `environments.client.optimizeDeps.include` list
   `@hono/zod-openapi`, `hono/client`, `hono/jsx`, `hono/jsx-renderer`,
-  `hono/jsx/jsx-dev-runtime`, `honox/factory`, `honox/vite/components`. Without it a cold start
+  `hono/jsx/jsx-dev-runtime`, `honox/factory`, `honox/vite/components` (client also
+  `hono/jsx/dom`; both `swr > dequal/lite`, with `exclude: ['swr']`). Without it a cold start
   re-optimizes mid-request and workerd asks for a deleted chunk.
 - Vinext 1.4+: run it through Vite (`vp dev` / `vp build`); `vinext dev --hostname` is gone.
 

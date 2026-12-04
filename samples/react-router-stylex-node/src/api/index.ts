@@ -5,24 +5,24 @@ import { getHelloRoute } from '@/api/routes'
 
 export const app = new OpenAPIHono({
   defaultHook: (result, c) => {
-    if (result.success) {
-      return undefined
+    if (!result.success) {
+      return c.json(
+        {
+          type: '/problems/validation-failed',
+          title: 'Validation Failed',
+          status: 422,
+          detail: 'The request failed validation. See `errors` for the offending fields.',
+          instance: c.req.path,
+          errors: result.error.issues.map((issue) => ({
+            field: issue.path.join('.'),
+            message: issue.message,
+          })),
+        },
+        422,
+        { 'Content-Type': 'application/problem+json' },
+      )
     }
-    return c.json(
-      {
-        type: '/problems/validation-failed',
-        title: 'Validation Failed',
-        status: 422,
-        detail: 'The request failed validation. See `errors` for the offending fields.',
-        instance: c.req.path,
-        errors: result.error.issues.map((issue) => ({
-          field: issue.path.join('.'),
-          message: issue.message,
-        })),
-      },
-      422,
-      { 'Content-Type': 'application/problem+json' },
-    )
+    return undefined
   },
 })
 

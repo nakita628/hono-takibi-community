@@ -31,7 +31,7 @@
     "@typespec/http": "catalog:",
     "@typespec/openapi": "catalog:",
     "@typespec/openapi3": "catalog:",
-    "hono-takibi": "^0.35.24",
+    "hono-takibi": "^0.35.25",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   }

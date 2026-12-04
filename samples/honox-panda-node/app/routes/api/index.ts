@@ -1,3 +1,3 @@
-import { app } from '@/app/backend'
+import { app } from '@/app/api'
 
 export default app
